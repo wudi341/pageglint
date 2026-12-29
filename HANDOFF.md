@@ -72,3 +72,12 @@ with native behavior still untested here.
 
 Next audit the committed implementation from a clean checkout. Prioritize
 file changes, false positives, syscall failure paths and resource release.
+
+## 5 · Independent checks against d14cc70
+
+A separate clean-clone review and Linux syscall tests identified two
+improvements. See [review](docs/review.md). The new regression tests
+currently fail on access times and on extra windows after a change.
+All four concurrent changes already discarded partial counts. Failure
+cleanup and the address-space test passed. Minimum Rust 1.80.0 passed
+checks and unit tests. Publication is on hold pending fixes and regression.
