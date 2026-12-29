@@ -10,6 +10,10 @@ import unittest
 
 BIN = Path(sys.argv.pop(1)).resolve() if len(sys.argv) > 1 else Path("target/debug/pageglint").resolve()
 PAGE = os.sysconf("SC_PAGE_SIZE")
+if sys.platform == "darwin":
+    import ctypes
+    kernel = ctypes.c_size_t.in_dll(ctypes.CDLL(None), "vm_kernel_page_size").value
+    PAGE = min(PAGE, kernel)
 
 
 class Cli(unittest.TestCase):

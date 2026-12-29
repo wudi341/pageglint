@@ -5,6 +5,16 @@ use super::{for_windows, sys_error, Mapping};
 use std::fs::{File, Metadata};
 use std::io;
 
+pub(super) fn page_sizes() -> (usize, usize) {
+    // XNU mincore rounds the range to user pages but returns one byte per
+    // min(user, kernel) page. libSystem exports both Mach size variables.
+    extern "C" {
+        static vm_kernel_page_size: libc::vm_size_t;
+    }
+    // SAFETY: Mach initializes both word-sized globals before main.
+    unsafe { (libc::vm_page_size, vm_kernel_page_size) }
+}
+
 pub(super) fn check_visibility(_: &File, _: &Metadata) -> io::Result<()> {
     Ok(())
 }

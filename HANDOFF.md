@@ -105,3 +105,14 @@ are extrapolated to macOS.
 
 Next finish usage documentation, CI and release materials, then run final
 clean-build, license and sensitive-data checks before publication.
+
+## 8 · Darwin page granularity
+
+Further XNU review found a potential mixed-size mincore vector issue.
+The native backend now distinguishes user and kernel page sizes and
+reserves flags for the full aligned window. The new arithmetic test,
+three-target Clippy and an Apple Silicon Rust 1.80 type check passed.
+Linux keeps the same reporting granularity. The benchmark record stays
+pinned to the build it measured.
+
+Next validate the revised release binary and prepare CI and documentation.

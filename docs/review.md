@@ -50,3 +50,14 @@ and ctime before continuing and at the end. All four race cases stopped
 after one window, returned status 1 and contributed zero counts. A separate
 truncate during positional warming returned an error without a signal.
 No mechanism here creates an atomic filesystem or page-cache snapshot.
+
+## Additional Darwin review
+
+[XNU's mincore](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/kern/kern_mman.c)
+rounds the mapped extent in user pages but reports in the smaller of
+user and kernel pages. On a mixed-size configuration, sizing the flags
+only from the user page could let the syscall overrun the buffer. The
+Darwin backend now reads both [Mach size variables](https://github.com/apple-oss-distributions/xnu/blob/main/libsyscall/mach/mach_init.c).
+It provides the full window capacity, then counts only the logical
+extent. Synthetic tests check 4 and 16 KiB pages in both orders. These
+are portability checks, with no claim of reproducing the issue on hardware.

@@ -62,12 +62,15 @@ pub struct Probe {
 
 impl Probe {
     pub fn new() -> io::Result<Self> {
-        // SAFETY: sysconf takes a defined, scalar configuration key.
-        let size = unsafe { libc::sysconf(libc::_SC_PAGESIZE) };
-        if size <= 0 || WINDOW % size as usize != 0 {
-            return Err(io::Error::other(format!("unsupported page size {size}")));
+        let (user, kernel) = platform::page_sizes();
+        Self::with_page_sizes(user, kernel)
+    }
+
+    fn with_page_sizes(user: usize, kernel: usize) -> io::Result<Self> {
+        if !user.is_power_of_two() || !kernel.is_power_of_two() || user > WINDOW {
+            return Err(io::Error::other("unsupported system page sizes"));
         }
-        let page_size = size as usize;
+        let page_size = user.min(kernel);
         Ok(Self {
             page_size,
             flags: vec![0; WINDOW / page_size],
@@ -96,16 +99,17 @@ impl Probe {
 
         let mut counts = Counts::default();
         for_windows(file, before, |offset, len| {
-            let flags = &mut self.flags[..len.div_ceil(self.page_size)];
             let map = Mapping::open(file, offset, len)?;
-            // SAFETY: mmap returned a live, aligned range. The private page
-            // size comes from sysconf. flags has one byte per page including
-            // the partial tail. Darwin takes char*, Linux unsigned char*.
-            let result = unsafe { libc::mincore(map.addr, len, flags.as_mut_ptr().cast()) };
+            // SAFETY: mmap returned a live, aligned range. The full vector
+            // covers even a final length rounded up to a user page, with
+            // one byte per smaller reporting unit. Darwin takes char*,
+            // Linux unsigned char*. Only count flags within the file.
+            let result = unsafe { libc::mincore(map.addr, len, self.flags.as_mut_ptr().cast()) };
             if result != 0 {
                 return Err(sys_error("mincore"));
             }
             map.close()?;
+            let flags = &self.flags[..len.div_ceil(self.page_size)];
             counts.record(flags, len, self.page_size);
             Ok(())
         })?;
@@ -219,6 +223,20 @@ impl Drop for Mapping {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn buffer_covers_mixed_page_sizes_and_final_padding() {
+        for (user, kernel) in [(16384, 4096), (4096, 16384), (16384, 16384), (4096, 4096)] {
+            let probe = Probe::with_page_sizes(user, kernel).unwrap();
+            for len in [1, 4097, 16385, WINDOW - 1, WINDOW] {
+                let rounded = len.div_ceil(user) * user;
+                let written = rounded / user.min(kernel);
+                assert!(probe.flags.len() >= written);
+                assert!(len.div_ceil(probe.page_size) <= written);
+            }
+        }
+        assert!(Probe::with_page_sizes(0, 4096).is_err());
+    }
 
     #[test]
     fn high_bits_are_not_residency() {

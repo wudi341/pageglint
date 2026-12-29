@@ -3,6 +3,13 @@ use std::io;
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::MetadataExt;
 
+pub(super) fn page_sizes() -> (usize, usize) {
+    // SAFETY: sysconf takes a defined scalar configuration key.
+    let size = unsafe { libc::sysconf(libc::_SC_PAGESIZE) };
+    let size = usize::try_from(size).unwrap_or_default();
+    (size, size)
+}
+
 pub(super) fn check_visibility(file: &File, meta: &Metadata) -> io::Result<()> {
     // Linux can silently report all ones for a readable but non-owned file.
     // Check the actual descriptor, including ACLs, without opening for write.
