@@ -1,0 +1,712 @@
+{
+  "kernel": "6.18.64",
+  "arch": "x86_64",
+  "filesystem": "overlayfs",
+  "page_size": 4096,
+  "binary_bytes": {
+    "pageglint": 390944,
+    "vmtouch": 37984,
+    "pagers": 2840008,
+    "fincore": 1544104
+  },
+  "disk": {
+    "empty": {
+      "size": 0,
+      "pages": 0,
+      "written_pages": 0,
+      "cachestat": 0,
+      "cachestat_bytes": 0,
+      "resident_pages": {
+        "pageglint": 0,
+        "vmtouch": 0,
+        "pagers": 0,
+        "fincore": 0
+      },
+      "pageglint_bytes": 0
+    },
+    "one_byte": {
+      "size": 1,
+      "pages": 1,
+      "written_pages": 1,
+      "cachestat": 0,
+      "cachestat_bytes": 0,
+      "resident_pages": {
+        "pageglint": 1,
+        "vmtouch": 1,
+        "pagers": 0,
+        "fincore": 1
+      },
+      "pageglint_bytes": 1
+    },
+    "one_page": {
+      "size": 4096,
+      "pages": 1,
+      "written_pages": 1,
+      "cachestat": 0,
+      "cachestat_bytes": 0,
+      "resident_pages": {
+        "pageglint": 1,
+        "vmtouch": 1,
+        "pagers": 0,
+        "fincore": 1
+      },
+      "pageglint_bytes": 4096
+    },
+    "hot_tail": {
+      "size": 4109,
+      "pages": 2,
+      "written_pages": 1,
+      "cachestat": 0,
+      "cachestat_bytes": 0,
+      "resident_pages": {
+        "pageglint": 1,
+        "vmtouch": 1,
+        "pagers": 0,
+        "fincore": 0
+      },
+      "pageglint_bytes": 13
+    },
+    "cold_tail": {
+      "size": 4109,
+      "pages": 2,
+      "written_pages": 1,
+      "cachestat": 0,
+      "cachestat_bytes": 0,
+      "resident_pages": {
+        "pageglint": 1,
+        "vmtouch": 1,
+        "pagers": 0,
+        "fincore": 1
+      },
+      "pageglint_bytes": 4096
+    },
+    "holes": {
+      "size": 2101248,
+      "pages": 513,
+      "written_pages": 0,
+      "cachestat": 0,
+      "cachestat_bytes": 0,
+      "resident_pages": {
+        "pageglint": 0,
+        "vmtouch": 0,
+        "pagers": 0,
+        "fincore": 0
+      },
+      "pageglint_bytes": 0
+    },
+    "dense": {
+      "size": 524288,
+      "pages": 128,
+      "written_pages": 128,
+      "cachestat": 0,
+      "cachestat_bytes": 0,
+      "resident_pages": {
+        "pageglint": 128,
+        "vmtouch": 128,
+        "pagers": 0,
+        "fincore": 1
+      },
+      "pageglint_bytes": 524288
+    },
+    "window": {
+      "size": 16777233,
+      "pages": 4097,
+      "written_pages": 3,
+      "cachestat": 0,
+      "cachestat_bytes": 0,
+      "resident_pages": {
+        "pageglint": 3,
+        "vmtouch": 3,
+        "pagers": 0,
+        "fincore": 1
+      },
+      "pageglint_bytes": 8209
+    },
+    "large": {
+      "size": 4294967297,
+      "pages": 1048577,
+      "written_pages": 1,
+      "cachestat": 0,
+      "cachestat_bytes": 0,
+      "resident_pages": {
+        "pageglint": 1,
+        "vmtouch": 1,
+        "pagers": 0,
+        "fincore": 0
+      },
+      "pageglint_bytes": 1
+    }
+  },
+  "memfd": {
+    "empty": {
+      "size": 0,
+      "pages": 0,
+      "written_pages": 0,
+      "cachestat": 0,
+      "cachestat_bytes": 0,
+      "resident_pages": {
+        "pageglint": 0,
+        "vmtouch": 0,
+        "pagers": 0,
+        "fincore": 0
+      },
+      "pageglint_bytes": 0
+    },
+    "one_byte": {
+      "size": 1,
+      "pages": 1,
+      "written_pages": 1,
+      "cachestat": 1,
+      "cachestat_bytes": 1,
+      "resident_pages": {
+        "pageglint": 1,
+        "vmtouch": 1,
+        "pagers": 1,
+        "fincore": 1
+      },
+      "pageglint_bytes": 1
+    },
+    "one_page": {
+      "size": 4096,
+      "pages": 1,
+      "written_pages": 1,
+      "cachestat": 1,
+      "cachestat_bytes": 4096,
+      "resident_pages": {
+        "pageglint": 1,
+        "vmtouch": 1,
+        "pagers": 1,
+        "fincore": 1
+      },
+      "pageglint_bytes": 4096
+    },
+    "hot_tail": {
+      "size": 4109,
+      "pages": 2,
+      "written_pages": 1,
+      "cachestat": 1,
+      "cachestat_bytes": 13,
+      "resident_pages": {
+        "pageglint": 1,
+        "vmtouch": 1,
+        "pagers": 1,
+        "fincore": 0
+      },
+      "pageglint_bytes": 13
+    },
+    "cold_tail": {
+      "size": 4109,
+      "pages": 2,
+      "written_pages": 1,
+      "cachestat": 1,
+      "cachestat_bytes": 4096,
+      "resident_pages": {
+        "pageglint": 1,
+        "vmtouch": 1,
+        "pagers": 1,
+        "fincore": 1
+      },
+      "pageglint_bytes": 4096
+    },
+    "holes": {
+      "size": 2101248,
+      "pages": 513,
+      "written_pages": 0,
+      "cachestat": 0,
+      "cachestat_bytes": 0,
+      "resident_pages": {
+        "pageglint": 0,
+        "vmtouch": 0,
+        "pagers": 0,
+        "fincore": 0
+      },
+      "pageglint_bytes": 0
+    },
+    "dense": {
+      "size": 524288,
+      "pages": 128,
+      "written_pages": 128,
+      "cachestat": 128,
+      "cachestat_bytes": 524288,
+      "resident_pages": {
+        "pageglint": 128,
+        "vmtouch": 128,
+        "pagers": 128,
+        "fincore": 1
+      },
+      "pageglint_bytes": 524288
+    },
+    "window": {
+      "size": 16777233,
+      "pages": 4097,
+      "written_pages": 3,
+      "cachestat": 3,
+      "cachestat_bytes": 8209,
+      "resident_pages": {
+        "pageglint": 3,
+        "vmtouch": 3,
+        "pagers": 3,
+        "fincore": 1
+      },
+      "pageglint_bytes": 8209
+    },
+    "large": {
+      "size": 4294967297,
+      "pages": 1048577,
+      "written_pages": 1,
+      "cachestat": 1,
+      "cachestat_bytes": 1,
+      "resident_pages": {
+        "pageglint": 1,
+        "vmtouch": 1,
+        "pagers": 1,
+        "fincore": 0
+      },
+      "pageglint_bytes": 1
+    }
+  },
+  "releases": {
+    "pageglint": {
+      "opened": 64,
+      "closed": 64,
+      "mapped": 64,
+      "unmapped": 64,
+      "mincore": 64,
+      "cachestat": 0
+    },
+    "vmtouch": {
+      "opened": 64,
+      "closed": 64,
+      "mapped": 64,
+      "unmapped": 64,
+      "mincore": 64,
+      "cachestat": 0
+    },
+    "pagers": {
+      "opened": 64,
+      "closed": 64,
+      "mapped": 64,
+      "unmapped": 64,
+      "mincore": 0,
+      "cachestat": 64
+    },
+    "fincore": {
+      "opened": 64,
+      "closed": 64,
+      "mapped": 64,
+      "unmapped": 64,
+      "mincore": 64,
+      "cachestat": 0
+    }
+  },
+  "timings": {
+    "flat": {
+      "pageglint": {
+        "files": 4096,
+        "pages": 4096,
+        "resident_pages": 4096,
+        "ms": [
+          49.76112,
+          51.067538,
+          37.898174,
+          38.899438,
+          42.418083,
+          49.823322,
+          43.672278,
+          42.980862
+        ],
+        "peak_kib": [
+          1316,
+          1312,
+          1316,
+          1316,
+          1316,
+          1316,
+          1316,
+          1316
+        ]
+      },
+      "vmtouch": {
+        "files": 4096,
+        "pages": 4096,
+        "resident_pages": 4096,
+        "ms": [
+          49.381663,
+          37.092032,
+          45.0252,
+          42.622711,
+          57.496858,
+          56.372605,
+          42.265887,
+          71.954794
+        ],
+        "peak_kib": [
+          768,
+          768,
+          768,
+          768,
+          768,
+          768,
+          768,
+          768
+        ]
+      },
+      "pagers": {
+        "files": 4096,
+        "pages": 4096,
+        "resident_pages": 0,
+        "ms": [
+          27.231286,
+          25.552781,
+          42.918625,
+          29.26278,
+          77.658218,
+          67.562794,
+          47.264996,
+          55.541974
+        ],
+        "peak_kib": [
+          3368,
+          3200,
+          3372,
+          3192,
+          3360,
+          3280,
+          3372,
+          3332
+        ]
+      },
+      "fincore": {
+        "files": 4096,
+        "pages": 4096,
+        "resident_pages": 4096,
+        "ms": [
+          83.215672,
+          72.877213,
+          62.791628,
+          73.10871,
+          64.214499,
+          77.923647,
+          46.488731,
+          69.090249
+        ],
+        "peak_kib": [
+          6008,
+          6072,
+          5996,
+          5996,
+          6008,
+          6068,
+          6068,
+          6108
+        ]
+      }
+    },
+    "hot": {
+      "pageglint": {
+        "files": 1,
+        "pages": 16384,
+        "resident_pages": 16384,
+        "ms": [
+          1.942932,
+          2.194225,
+          1.248973,
+          1.550711,
+          1.568451,
+          2.13686,
+          1.738743,
+          2.39355
+        ],
+        "peak_kib": [
+          1060,
+          1060,
+          1044,
+          1060,
+          1060,
+          1060,
+          1060,
+          1060
+        ]
+      },
+      "vmtouch": {
+        "files": 1,
+        "pages": 16384,
+        "resident_pages": 16384,
+        "ms": [
+          1.385295,
+          1.818567,
+          0.968136,
+          1.810236,
+          3.573886,
+          1.156345,
+          1.216044,
+          6.137448
+        ],
+        "peak_kib": [
+          512,
+          512,
+          512,
+          640,
+          640,
+          512,
+          640,
+          640
+        ]
+      },
+      "pagers": {
+        "files": 1,
+        "pages": 16384,
+        "resident_pages": 0,
+        "ms": [
+          4.700778,
+          2.667307,
+          3.416077,
+          2.168056,
+          4.709014,
+          4.826379,
+          9.744553,
+          3.998656
+        ],
+        "peak_kib": [
+          2496,
+          2488,
+          2552,
+          2552,
+          2612,
+          2580,
+          2576,
+          2576
+        ]
+      },
+      "fincore": {
+        "files": 1,
+        "pages": 16384,
+        "resident_pages": 4,
+        "ms": [
+          1.295161,
+          2.001373,
+          1.213785,
+          2.730701,
+          1.162219,
+          1.170626,
+          4.283849,
+          2.843073
+        ],
+        "peak_kib": [
+          1820,
+          1720,
+          1776,
+          1764,
+          1708,
+          1720,
+          1740,
+          1780
+        ]
+      }
+    },
+    "sparse": {
+      "pageglint": {
+        "files": 1,
+        "pages": 4194305,
+        "resident_pages": 2,
+        "ms": [
+          58.887817,
+          195.650428,
+          153.213102,
+          102.082604,
+          128.445145,
+          53.015175,
+          68.250482,
+          72.154894
+        ],
+        "peak_kib": [
+          1060,
+          1060,
+          1060,
+          1052,
+          1060,
+          1060,
+          1060,
+          1060
+        ]
+      },
+      "vmtouch": {
+        "files": 1,
+        "pages": 4194305,
+        "resident_pages": 2,
+        "ms": [
+          72.103439,
+          84.568879,
+          73.773076,
+          79.10405,
+          91.823017,
+          51.867242,
+          78.647183,
+          64.775623
+        ],
+        "peak_kib": [
+          4608,
+          4608,
+          4608,
+          4608,
+          4608,
+          4608,
+          4608,
+          4608
+        ]
+      },
+      "pagers": {
+        "files": 1,
+        "pages": 4194305,
+        "resident_pages": 0,
+        "ms": [
+          17.200373,
+          24.120006,
+          18.408034,
+          7.494566,
+          2.822296,
+          2.131421,
+          3.289809,
+          3.901047
+        ],
+        "peak_kib": [
+          2580,
+          2488,
+          2620,
+          2736,
+          2484,
+          2556,
+          2484,
+          2612
+        ]
+      },
+      "fincore": {
+        "files": 1,
+        "pages": 4194305,
+        "resident_pages": 1,
+        "ms": [
+          19.30093,
+          9.495415,
+          11.275715,
+          7.126506,
+          3.826505,
+          4.693953,
+          9.865007,
+          14.432978
+        ],
+        "peak_kib": [
+          1764,
+          1740,
+          1768,
+          1780,
+          1772,
+          1708,
+          1704,
+          1720
+        ]
+      }
+    },
+    "sparse_memfd": {
+      "pageglint": {
+        "files": 1,
+        "pages": 4194305,
+        "resident_pages": 2,
+        "ms": [
+          93.514684,
+          125.476066,
+          65.678728,
+          64.451913,
+          43.83605,
+          54.704861,
+          49.357845,
+          41.087713
+        ],
+        "peak_kib": [
+          1040,
+          1060,
+          1060,
+          1060,
+          1040,
+          1060,
+          1060,
+          1060
+        ]
+      },
+      "vmtouch": {
+        "files": 1,
+        "pages": 4194305,
+        "resident_pages": 2,
+        "ms": [
+          71.921538,
+          58.377799,
+          60.389202,
+          49.915927,
+          48.362482,
+          53.776033,
+          77.485505,
+          44.261787
+        ],
+        "peak_kib": [
+          4608,
+          4608,
+          4608,
+          4608,
+          4608,
+          4608,
+          4608,
+          4608
+        ]
+      },
+      "pagers": {
+        "files": 1,
+        "pages": 4194305,
+        "resident_pages": 2,
+        "ms": [
+          5.782336,
+          6.035112,
+          4.219123,
+          2.397978,
+          3.50849,
+          2.950176,
+          14.871468,
+          2.277948
+        ],
+        "peak_kib": [
+          2484,
+          2492,
+          2580,
+          2608,
+          2492,
+          2556,
+          2572,
+          2552
+        ]
+      },
+      "fincore": {
+        "files": 1,
+        "pages": 4194305,
+        "resident_pages": 1,
+        "ms": [
+          34.899865,
+          6.35052,
+          5.465653,
+          5.079904,
+          4.68547,
+          5.656756,
+          7.484847,
+          13.469613
+        ],
+        "peak_kib": [
+          1772,
+          1816,
+          1740,
+          1788,
+          1772,
+          1788,
+          1820,
+          1704
+        ]
+      }
+    }
+  }
+}

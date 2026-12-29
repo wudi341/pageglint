@@ -92,3 +92,16 @@ Apple checks still involve no native execution.
 
 Next run the isolated comparison and collect time, peak RSS and resource
 release evidence for the release profile.
+
+## 7 · Comparison
+
+Measured release build `51a6605` against three pinned tools on Linux.
+[Report](docs/benchmarks.md) and [raw samples](bench/linux-x86_64.json)
+cover 18 accuracy fixtures, four timed workloads, peak RSS and trace-based
+cleanup. The two mincore tools Pageglint and vmtouch matched all written
+page layouts. Direct cachestat disagreed on this OverlayFS, so an
+independent memfd series separates the filesystem effect. No results
+are extrapolated to macOS.
+
+Next finish usage documentation, CI and release materials, then run final
+clean-build, license and sensitive-data checks before publication.
