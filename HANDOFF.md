@@ -40,3 +40,18 @@ Silicon and Intel macOS targets without linking or executing them.
 
 The current entry point is a development driver for one regular file.
 Next replace it with safe traversal, argument handling and summaries.
+
+## 3 · Traversal and reporting
+
+The CLI now processes multiple roots and uses an iterative traversal.
+Directory entries are inspected and opened relative to their live parent.
+Queued directories must still match the observed device and inode.
+Aliases are deduplicated across roots. Diagnostics use escaped paths on
+stderr. Text and JSON distinguish skipped entries, errors and measured files.
+
+Seven black-box tests passed on Linux, including a 48-level tree with a
+12-descriptor soft limit, permission failures, links and cycles, FIFO,
+non-UTF-8 names, empty files and command errors. Apple targets type-checked
+during development. The test suite uses Python's standard library.
+
+Next add explicit cache actions and verify they are isolated.

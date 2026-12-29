@@ -4,22 +4,51 @@
 )))]
 compile_error!("pageglint requires 64-bit Linux or macOS");
 
+mod cli;
+mod entry;
 mod probe;
+mod report;
+mod scan;
 
-use std::{env, fs::File, io};
+use std::io::{self, BufWriter, Write};
+use std::process::ExitCode;
+use std::time::Instant;
 
-fn main() -> io::Result<()> {
-    let path = env::args_os()
-        .nth(1)
-        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "expected a file"))?;
-    let file = File::open(path)?;
-    let mut probe = probe::Probe::new()?;
-    let observation = probe.measure(&file, &file.metadata()?)?;
-    println!(
-        "{} / {} pages ({} bytes per page)",
-        observation.resident_pages,
-        observation.pages,
-        probe.page_size()
-    );
-    Ok(())
+fn main() -> ExitCode {
+    match run() {
+        Ok(code) => code,
+        Err(err) => {
+            if err.kind() != io::ErrorKind::BrokenPipe {
+                let _ = writeln!(io::stderr().lock(), "pageglint: {err}");
+            }
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn run() -> io::Result<ExitCode> {
+    let mut out = BufWriter::new(io::stdout().lock());
+    let mut code = ExitCode::SUCCESS;
+    match cli::parse(std::env::args_os().skip(1)) {
+        Err(message) => {
+            let _ = writeln!(
+                io::stderr().lock(),
+                "pageglint: {message}\nTry 'pageglint --help'."
+            );
+            return Ok(ExitCode::from(2));
+        }
+        Ok(cli::Command::Help) => write!(out, "{}", cli::HELP)?,
+        Ok(cli::Command::Version) => writeln!(out, "pageglint {}", env!("CARGO_PKG_VERSION"))?,
+        Ok(cli::Command::Run(opts)) => {
+            let start = Instant::now();
+            let mut probe = probe::Probe::new()?;
+            let summary = scan::run(&opts, &mut probe, &mut out)?;
+            summary.print(&mut out, probe.page_size(), start.elapsed(), opts.json)?;
+            if summary.errors != 0 {
+                code = ExitCode::FAILURE;
+            }
+        }
+    }
+    out.flush()?;
+    Ok(code)
 }
