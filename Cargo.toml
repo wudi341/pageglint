@@ -1,0 +1,17 @@
+[package]
+name = "pageglint"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Inspect file page-cache residency on Linux and macOS"
+license = "BSD-3-Clause"
+categories = ["command-line-utilities", "filesystem"]
+keywords = ["mincore", "mmap", "page-cache"]
+
+[dependencies]
+libc = "0.2.158"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

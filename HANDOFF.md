@@ -24,3 +24,19 @@ Planned acceptance checks
   Stop publication on insufficient access or failed acceptance.
 
 Next step is bounded, read-only residency sampling.
+
+## 2 · Read-only probe
+
+Implemented the mapping and residency engine with one reusable flag buffer.
+Windows are at most 16 MiB. Only kernel calls see the mapping address.
+Linux checks visibility on non-owned files. Size and change timestamps are
+rechecked before accepting a sample. Recorded the single dependency and
+its MIT notice.
+
+Linux x86-64 checks passed with Rust 1.101.0. Two arithmetic tests cover
+flag bits and partial pages, plus a local smoke test from 0 through 4 GiB
++ 1 on sparse temporary files. Clippy passed. Cargo checked the Apple
+Silicon and Intel macOS targets without linking or executing them.
+
+The current entry point is a development driver for one regular file.
+Next replace it with safe traversal, argument handling and summaries.
