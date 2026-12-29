@@ -37,3 +37,16 @@ compiled and ran the unit tests.
 
 The Linux regression harness is [tests/linux.py](../tests/linux.py).
 It uses disposable files, a traced child and child-only resource limits.
+
+## Resolution
+
+The Linux backend now requests `O_NOATIME` on files and directories and
+retries without it on `EPERM`. Both old timestamps were preserved on the
+local fixtures. A trace also confirmed the fallback and the subsequent
+visibility check for an unowned file.
+
+The common window iterator checks size, device, inode, link count, mtime
+and ctime before continuing and at the end. All four race cases stopped
+after one window, returned status 1 and contributed zero counts. A separate
+truncate during positional warming returned an error without a signal.
+No mechanism here creates an atomic filesystem or page-cache snapshot.

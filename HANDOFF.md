@@ -81,3 +81,14 @@ currently fail on access times and on extra windows after a change.
 All four concurrent changes already discarded partial counts. Failure
 cleanup and the address-space test passed. Minimum Rust 1.80.0 passed
 checks and unit tests. Publication is on hold pending fixes and regression.
+
+## 6 · Fixes and regression
+
+Fixed both review findings. The previously failing cases now pass. A
+second regression covers truncation during warming. Nine CLI tests, seven
+Linux audit cases and two unit tests passed. Verified the Linux atime
+permission fallback, MSRV check and Clippy on both macOS targets. These
+Apple checks still involve no native execution.
+
+Next run the isolated comparison and collect time, peak RSS and resource
+release evidence for the release profile.

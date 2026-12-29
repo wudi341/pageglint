@@ -33,9 +33,9 @@ pub(super) fn check_visibility(file: &File, meta: &Metadata) -> io::Result<()> {
     Ok(())
 }
 
-pub(super) fn evict(file: &File, size: u64) -> io::Result<()> {
-    let len =
-        libc::off_t::try_from(size).map_err(|_| io::Error::other("file length exceeds off_t"))?;
+pub(super) fn evict(file: &File, before: &Metadata) -> io::Result<()> {
+    let len = libc::off_t::try_from(before.len())
+        .map_err(|_| io::Error::other("file length exceeds off_t"))?;
     // SAFETY: the descriptor is live, and the advice covers only this
     // file's initial extent. posix_fadvise returns an error number directly.
     let rc = unsafe { libc::posix_fadvise(file.as_raw_fd(), 0, len, libc::POSIX_FADV_DONTNEED) };
@@ -43,5 +43,5 @@ pub(super) fn evict(file: &File, size: u64) -> io::Result<()> {
         let err = io::Error::from_raw_os_error(rc);
         return Err(io::Error::new(err.kind(), format!("posix_fadvise: {err}")));
     }
-    Ok(())
+    super::verify_unchanged(before, &file.metadata()?)
 }

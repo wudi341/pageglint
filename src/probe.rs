@@ -89,18 +89,13 @@ impl Probe {
             platform::check_visibility(file, before)?;
             match mode {
                 Mode::Inspect => {}
-                Mode::Warm => warm(file, before.len())?,
-                Mode::Evict => platform::evict(file, before.len())?,
-            }
-            if mode != Mode::Inspect {
-                verify_unchanged(before, &file.metadata()?)?;
+                Mode::Warm => warm(file, before)?,
+                Mode::Evict => platform::evict(file, before)?,
             }
         }
 
         let mut counts = Counts::default();
-        let mut offset = 0;
-        while offset < before.len() {
-            let len = (before.len() - offset).min(WINDOW as u64) as usize;
+        for_windows(file, before, |offset, len| {
             let flags = &mut self.flags[..len.div_ceil(self.page_size)];
             let map = Mapping::open(file, offset, len)?;
             // SAFETY: mmap returned a live, aligned range. The private page
@@ -112,30 +107,49 @@ impl Probe {
             }
             map.close()?;
             counts.record(flags, len, self.page_size);
-            offset += len as u64;
-        }
-
-        verify_unchanged(before, &file.metadata()?)?;
+            Ok(())
+        })?;
         Ok(counts)
     }
 }
 
 // Positional reads turn a concurrent truncation into an I/O result.
 // Reading through mmap here could instead terminate the process with SIGBUS.
-fn warm(file: &File, size: u64) -> io::Result<()> {
+fn warm(file: &File, before: &Metadata) -> io::Result<()> {
     let mut buffer = vec![0; 128 * 1024];
+    for_windows(file, before, |mut offset, mut remaining| {
+        while remaining != 0 {
+            let len = remaining.min(buffer.len());
+            file.read_exact_at(&mut buffer[..len], offset)?;
+            offset += len as u64;
+            remaining -= len;
+        }
+        Ok(())
+    })
+}
+
+fn for_windows(
+    file: &File,
+    before: &Metadata,
+    mut visit: impl FnMut(u64, usize) -> io::Result<()>,
+) -> io::Result<()> {
     let mut offset = 0;
-    while offset < size {
-        let len = (size - offset).min(buffer.len() as u64) as usize;
-        file.read_exact_at(&mut buffer[..len], offset)?;
+    while offset < before.len() {
+        if offset != 0 {
+            verify_unchanged(before, &file.metadata()?)?;
+        }
+        let len = (before.len() - offset).min(WINDOW as u64) as usize;
+        visit(offset, len)?;
         offset += len as u64;
     }
-    Ok(())
+    // Includes files that were empty at open.
+    verify_unchanged(before, &file.metadata()?)
 }
 
 fn verify_unchanged(a: &Metadata, b: &Metadata) -> io::Result<()> {
     if a.dev() != b.dev()
         || a.ino() != b.ino()
+        || a.nlink() != b.nlink()
         || a.len() != b.len()
         || a.mtime() != b.mtime()
         || a.mtime_nsec() != b.mtime_nsec()

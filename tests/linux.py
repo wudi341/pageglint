@@ -23,7 +23,7 @@ class LinuxAudit(unittest.TestCase):
             f.truncate(WINDOW + 17)
             os.pwrite(f.fileno(), b"x", WINDOW + 16)
 
-    def trace(self, *options, inject=None, mutate=None, status=1):
+    def trace(self, *options, inject=None, mutate=None, trigger="mmap(", status=1):
         cmd = ["strace", "-qq", "-yy", "-e", "trace=" + TRACE]
         if inject:
             cmd += ["-e", "inject=" + inject]
@@ -32,12 +32,12 @@ class LinuxAudit(unittest.TestCase):
         with subprocess.Popen(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
             for line in proc.stderr:
                 events.append(line.strip())
-                if mutate and str(self.target) in line and line.startswith("mmap("):
+                if mutate and str(self.target) in line and line.startswith(trigger):
                     mutate()
                     mutate = None
             proc.wait(timeout=10)
             self.assertEqual(proc.returncode, status, events[-5:])
-            self.assertIsNone(mutate, "did not reach the mapped file")
+            self.assertIsNone(mutate, "did not reach the target syscall")
             result = json.load(proc.stdout)
         if status:
             self.assertEqual((result["files"], result["total_pages"], result["errors"]), (0, 0, 1))
@@ -101,6 +101,13 @@ class LinuxAudit(unittest.TestCase):
 
                 events, _ = self.trace(inject="mincore:delay_enter=50ms:when=1", mutate=change)
                 self.assertEqual(sum(e.startswith("mincore(") for e in events), 1)
+
+    def test_truncate_during_warming(self):
+        events, _ = self.trace(
+            "--warm", inject="pread64:delay_enter=10ms", trigger="pread64(",
+            mutate=lambda: os.truncate(self.target, 0)
+        )
+        self.assertFalse(any(e.startswith("mincore(") for e in events))
 
     def test_large_sparse_under_address_limit(self):
         def limit_address_space():

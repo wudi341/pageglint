@@ -68,7 +68,19 @@ impl<'a> Entry<'a> {
             flags |= libc::O_DIRECTORY;
         }
         // SAFETY: live directory, terminated name, no create or mode argument.
-        let fd = unsafe { libc::openat(self.dir, self.name.as_ptr(), flags) };
+        let open = |flags| unsafe { libc::openat(self.dir, self.name.as_ptr(), flags) };
+        #[cfg(target_os = "linux")]
+        let fd = {
+            let fd = open(flags | libc::O_NOATIME);
+            // Non-owners may have read access but no permission to suppress atime.
+            if fd < 0 && io::Error::last_os_error().raw_os_error() == Some(libc::EPERM) {
+                open(flags)
+            } else {
+                fd
+            }
+        };
+        #[cfg(target_os = "macos")]
+        let fd = open(flags);
         if fd < 0 {
             return Err(io::Error::last_os_error());
         }
