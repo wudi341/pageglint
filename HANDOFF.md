@@ -129,3 +129,26 @@ Actionlint 1.7.12 passed and local documentation links resolve.
 Next validate a fresh checkout and packages, verify notices, audit the Git
 history and inspect the authenticated publication destination. No public
 repository or release has been created at this stage.
+
+## 10 · Local acceptance for 0.1.0
+
+A fresh offline clone of `7c48789` on Linux x86-64 passed formatting,
+Clippy, 3 unit tests, 9 black-box tests, 7 Linux audit tests, release
+compilation, installation and Cargo package verification. A second
+build produced the same binary. The extracted archive ran successfully.
+After the Darwin adjustment all 18 accuracy fixtures still matched the
+recorded results. The benchmark timings belong to `51a6605`.
+
+MacOS arm64 and x86-64 were type-checked. No Apple executable has been
+run locally. Native workflow results must be recorded separately.
+
+Gitleaks 8.30.1 found no leaks in history or the extracted Linux archive.
+Inspected Git identities and file lists, checked all Markdown targets and
+verified both supplied notices byte-for-byte. The sole dependency is libc
+0.2.192. Its downloaded checksum matches Cargo.lock. No libc advisory was
+listed in RustSec snapshot `a55cc7f`. These checks cannot prove the absence
+of all secrets or defects.
+
+Local checks passed. Next create a new empty public repository only if
+the destination is still unused, then verify pushed refs, native CI and
+the GitHub release. There is no published version implied by this log.
