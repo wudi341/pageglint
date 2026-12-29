@@ -116,3 +116,16 @@ Linux keeps the same reporting granularity. The benchmark record stays
 pinned to the build it measured.
 
 Next validate the revised release binary and prepare CI and documentation.
+
+## 9 · Usage, CI and distribution
+
+Added English and Chinese guides covering interpretation, skips and errors,
+an isolated action example and platform limitations. A read-only CI
+workflow checks stable Rust on Linux and macOS and Rust 1.80 on Linux.
+Pushes to main also package tested native binaries. The packaging helper
+uses an explicit file list and includes the Rust standard library notices.
+Actionlint 1.7.12 passed and local documentation links resolve.
+
+Next validate a fresh checkout and packages, verify notices, audit the Git
+history and inspect the authenticated publication destination. No public
+repository or release has been created at this stage.
