@@ -1,5 +1,9 @@
 # Pageglint engineering log
 
+**Current status** — Local acceptance passed. GitHub denied repository
+creation. Publication stopped before any push, tag or release. See
+section 11 below.
+
 ## 1 · Scope and reference checks
 
 Started an independent Rust command-line tool for 64-bit Linux and macOS.
@@ -139,7 +143,7 @@ build produced the same binary. The extracted archive ran successfully.
 After the Darwin adjustment all 18 accuracy fixtures still matched the
 recorded results. The benchmark timings belong to `51a6605`.
 
-MacOS arm64 and x86-64 were type-checked. No Apple executable has been
+macOS arm64 and x86-64 were type-checked. No Apple executable has been
 run locally. Native workflow results must be recorded separately.
 
 Gitleaks 8.30.1 found no leaks in history or the extracted Linux archive.
@@ -152,3 +156,25 @@ of all secrets or defects.
 Local checks passed. Next create a new empty public repository only if
 the destination is still unused, then verify pushed refs, native CI and
 the GitHub release. There is no published version implied by this log.
+
+## 11 · Publication stopped
+
+On 2026-12-29 UTC both the connected provider and CLI identified the
+intended personal account. The name `wudi341/pageglint` was absent from
+the visible repository list and repository lookup returned 404.
+
+The single request to create a new, empty public repository via
+`POST /user/repos` returned HTTP 403 with
+`Resource not accessible by integration`. Publication stopped at that
+point. Subsequent read-only checks of the repository and the v0.1.0
+release both returned 404 through the API and the public web URLs.
+No existing repository was changed. No remote, tag, release, issue
+or pull request was created. GitHub Actions did not run.
+
+A future authorized publication needs [GitHub repository creation
+access](https://docs.github.com/en/rest/repos/repos#create-a-repository-for-the-authenticated-user)
+and the ability to push contents and workflows and create a release.
+Recheck identity and availability before creating anything. Do not
+reuse a repository that appeared in the meantime. Verify the pushed
+commit and native CI before publishing, then verify the release tag,
+assets and public links. The local bundles are untagged candidates.
