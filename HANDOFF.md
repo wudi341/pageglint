@@ -55,3 +55,20 @@ non-UTF-8 names, empty files and command errors. Apple targets type-checked
 during development. The test suite uses Python's standard library.
 
 Next add explicit cache actions and verify they are isolated.
+
+## 4 · Explicit actions
+
+Both actions require one single-link regular file and reject following
+links. Warming uses bounded positional reads. Linux advice and Darwin
+mapped invalidation are in separate platform modules. The summary samples
+the result after the request, including remaining pages.
+
+Two added black-box tests passed on Linux. A separate strace check on a
+private 1 MiB file observed 256 / 256 pages before, 0 / 256 after the
+eviction request and 256 / 256 after warming. Default mode used no target
+read or advice call. Warming made eight 128 KiB positional reads. No
+memory was locked or system caches cleared. Apple Silicon Clippy passed,
+with native behavior still untested here.
+
+Next audit the committed implementation from a clean checkout. Prioritize
+file changes, false positives, syscall failure paths and resource release.

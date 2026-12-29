@@ -1,4 +1,4 @@
-use crate::probe::Counts;
+use crate::probe::{Counts, Mode};
 use std::io::{self, Write};
 use std::path::Path;
 use std::time::Duration;
@@ -45,19 +45,21 @@ impl Summary {
         page_size: usize,
         elapsed: Duration,
         json: bool,
+        mode: Mode,
     ) -> io::Result<()> {
         let c = &self.counts;
         let ms = elapsed.as_secs_f64() * 1000.0;
         if json {
-            // All fields are numeric or null. Paths never enter JSON.
+            // Mode is a static enum name. Other fields are numeric or null. Paths never enter JSON.
             return writeln!(
                 out,
                 concat!(
-                    r#"{{"files":{},"directories":{},"skipped_symlinks":{},"skipped_duplicates":{},"#,
+                    r#"{{"mode":"{}","files":{},"directories":{},"skipped_symlinks":{},"skipped_duplicates":{},"#,
                     r#""skipped_special":{},"errors":{},"page_size":{},"total_pages":{},"#,
                     r#""resident_pages":{},"total_bytes":{},"resident_bytes":{},"#,
                     r#""resident_percent":{},"elapsed_ms":{:.3}}}"#
                 ),
+                mode.name(),
                 self.files,
                 self.directories,
                 self.symlinks,
@@ -72,6 +74,13 @@ impl Summary {
                 percent(c).map_or_else(|| "null".into(), |n| format!("{n:.6}")),
                 ms
             );
+        }
+        if mode != Mode::Inspect {
+            writeln!(
+                out,
+                "Mode: {} (residency measured after request)",
+                mode.name()
+            )?;
         }
         writeln!(
             out,

@@ -4,8 +4,30 @@
 use std::fs::{File, Metadata};
 use std::io;
 use std::os::fd::AsRawFd;
-use std::os::unix::fs::MetadataExt;
+use std::os::unix::fs::{FileExt, MetadataExt};
 use std::ptr;
+
+#[cfg_attr(target_os = "linux", path = "probe/linux.rs")]
+#[cfg_attr(target_os = "macos", path = "probe/macos.rs")]
+mod platform;
+
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Mode {
+    #[default]
+    Inspect,
+    Warm,
+    Evict,
+}
+
+impl Mode {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Inspect => "inspect",
+            Self::Warm => "warm",
+            Self::Evict => "evict",
+        }
+    }
+}
 
 const WINDOW: usize = 16 * 1024 * 1024;
 
@@ -56,12 +78,23 @@ impl Probe {
         self.page_size
     }
 
-    pub fn measure(&mut self, file: &File, before: &Metadata) -> io::Result<Counts> {
+    pub fn measure(&mut self, file: &File, before: &Metadata, mode: Mode) -> io::Result<Counts> {
         if !before.is_file() {
             return Err(io::Error::other("expected a regular file"));
         }
+        if mode != Mode::Inspect && before.nlink() != 1 {
+            return Err(io::Error::other("cache actions require a single-link file"));
+        }
         if before.len() != 0 {
-            check_visibility(file, before)?;
+            platform::check_visibility(file, before)?;
+            match mode {
+                Mode::Inspect => {}
+                Mode::Warm => warm(file, before.len())?,
+                Mode::Evict => platform::evict(file, before.len())?,
+            }
+            if mode != Mode::Inspect {
+                verify_unchanged(before, &file.metadata()?)?;
+            }
         }
 
         let mut counts = Counts::default();
@@ -87,7 +120,20 @@ impl Probe {
     }
 }
 
-pub fn verify_unchanged(a: &Metadata, b: &Metadata) -> io::Result<()> {
+// Positional reads turn a concurrent truncation into an I/O result.
+// Reading through mmap here could instead terminate the process with SIGBUS.
+fn warm(file: &File, size: u64) -> io::Result<()> {
+    let mut buffer = vec![0; 128 * 1024];
+    let mut offset = 0;
+    while offset < size {
+        let len = (size - offset).min(buffer.len() as u64) as usize;
+        file.read_exact_at(&mut buffer[..len], offset)?;
+        offset += len as u64;
+    }
+    Ok(())
+}
+
+fn verify_unchanged(a: &Metadata, b: &Metadata) -> io::Result<()> {
     if a.dev() != b.dev()
         || a.ino() != b.ino()
         || a.len() != b.len()
@@ -98,42 +144,6 @@ pub fn verify_unchanged(a: &Metadata, b: &Metadata) -> io::Result<()> {
     {
         return Err(io::Error::other("file changed during scan"));
     }
-    Ok(())
-}
-
-#[cfg(target_os = "linux")]
-fn check_visibility(file: &File, meta: &Metadata) -> io::Result<()> {
-    // Linux can silently report all ones for a readable but non-owned file.
-    // Check the actual descriptor, including ACLs, without opening for write.
-    // SAFETY: geteuid has no arguments or preconditions.
-    if meta.uid() == unsafe { libc::geteuid() } {
-        return Ok(());
-    }
-    // SAFETY: fd is borrowed and the empty C string remains valid. This
-    // syscall takes an int, a path pointer and two int arguments.
-    let result = unsafe {
-        libc::syscall(
-            libc::SYS_faccessat2,
-            file.as_raw_fd(),
-            c"".as_ptr(),
-            libc::W_OK,
-            libc::AT_EMPTY_PATH | libc::AT_EACCESS,
-        )
-    };
-    if result != 0 {
-        return Err(io::Error::new(
-            io::ErrorKind::PermissionDenied,
-            format!(
-                "unverified residency (Linux may mask mincore for non-owners, write access check failed: {})",
-                io::Error::last_os_error()
-            ),
-        ));
-    }
-    Ok(())
-}
-
-#[cfg(target_os = "macos")]
-fn check_visibility(_: &File, _: &Metadata) -> io::Result<()> {
     Ok(())
 }
 

@@ -1,6 +1,6 @@
 use crate::cli::Options;
 use crate::entry::{pathname, Directory, Entry, Id};
-use crate::probe::{Counts, Probe};
+use crate::probe::{Counts, Mode, Probe};
 use crate::report::{self, Summary};
 use std::collections::HashSet;
 use std::ffi::OsStr;
@@ -112,6 +112,11 @@ impl Scan<'_> {
         must_be_dir: bool,
     ) -> io::Result<Option<Counts>> {
         let (id, kind) = entry.inspect(self.opts.follow)?;
+        if self.opts.mode != Mode::Inspect && kind != libc::S_IFREG {
+            return Err(io::Error::other(
+                "cache actions require a regular file, no links or directories",
+            ));
+        }
         if kind == libc::S_IFLNK {
             self.summary.symlinks += 1;
         } else if must_be_dir && kind != libc::S_IFDIR {
@@ -122,7 +127,7 @@ impl Scan<'_> {
             self.pending.push((id, path.to_owned()));
         } else if kind == libc::S_IFREG {
             let (file, meta) = entry.open(id, false, self.opts.follow)?;
-            let counts = self.probe.measure(&file, &meta)?;
+            let counts = self.probe.measure(&file, &meta, self.opts.mode)?;
             let (current, _) = entry.inspect(self.opts.follow)?;
             current.check(&meta)?;
             self.seen.insert(id);

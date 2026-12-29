@@ -43,7 +43,13 @@ fn run() -> io::Result<ExitCode> {
             let start = Instant::now();
             let mut probe = probe::Probe::new()?;
             let summary = scan::run(&opts, &mut probe, &mut out)?;
-            summary.print(&mut out, probe.page_size(), start.elapsed(), opts.json)?;
+            summary.print(
+                &mut out,
+                probe.page_size(),
+                start.elapsed(),
+                opts.json,
+                opts.mode,
+            )?;
             if summary.errors != 0 {
                 code = ExitCode::FAILURE;
             }

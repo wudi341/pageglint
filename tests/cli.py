@@ -113,6 +113,45 @@ class Cli(unittest.TestCase):
             (self.root / os.fsdecode(invalid)).touch()
             self.assertEqual(self.query(invalid)["files"], 1)
 
+    def test_cache_action_guards(self):
+        original = self.root / "data"
+        original.write_bytes(b"private")
+        (self.root / "symbolic").symlink_to("data")
+        os.link(original, self.root / "hard")
+        os.mkfifo(self.root / "pipe")
+        self.run_cli("-e", "-t", "data", status=2)
+        for action in ("--warm", "--evict"):
+            self.run_cli(action, "data", "other", status=2)
+            self.run_cli(action, "--follow", "symbolic", status=2)
+            for path in (".", "symbolic", "hard", "pipe"):
+                stats = self.query(action, path, status=1)
+                self.assertEqual((stats["errors"], stats["files"]), (1, 0))
+
+    def test_isolated_cache_actions(self):
+        payload = bytes(range(256)) * 2048 + b"tail"
+        target = self.root / "target"
+        with target.open("xb") as f:
+            f.write(payload)
+            f.flush()
+            os.fsync(f.fileno())
+        control = self.root / "control"
+        control.write_bytes(b"other inode")
+        before = self.query(control)
+        advised = self.query("--evict", target)
+        self.assertEqual(advised["mode"], "evict")
+        self.assertEqual(advised["total_bytes"], len(payload))
+        self.assertEqual(before["resident_pages"], self.query(control)["resident_pages"])
+        heated = self.query("-t", target)
+        self.assertEqual(heated["mode"], "warm")
+        self.assertEqual(heated["total_bytes"], len(payload))
+        if sys.platform == "linux":
+            self.assertEqual(heated["resident_bytes"], len(payload))
+        self.assertEqual(target.read_bytes(), payload)
+        self.assertEqual(control.read_bytes(), b"other inode")
+        (self.root / "empty").touch()
+        for action in ("-e", "--warm"):
+            self.assertEqual(self.query(action, "empty")["total_pages"], 0)
+
     def test_depth_and_width_with_few_fds(self):
         nested = self.root
         for _ in range(48):
