@@ -5,6 +5,7 @@ edition = "2021"
 rust-version = "1.80"
 description = "Inspect file page-cache residency on Linux and macOS"
 license = "BSD-3-Clause"
+repository = "https://github.com/wudi341/pageglint"
 categories = ["command-line-utilities", "filesystem"]
 keywords = ["mincore", "mmap", "page-cache"]
 

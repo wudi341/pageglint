@@ -1,8 +1,10 @@
 # Pageglint engineering log
 
-**Current status** — Local acceptance passed. GitHub denied repository
-creation. Publication stopped before any push, tag or release. See
-section 11 below.
+**0.1.0 release record** — Local acceptance passed. The initial repository
+creation issue in section 11 was resolved by the owner. See section 12
+for the verified destination. The [CI history](https://github.com/wudi341/pageglint/actions/workflows/ci.yml)
+and [release list](https://github.com/wudi341/pageglint/releases) show
+the current remote status.
 
 ## 1 · Scope and reference checks
 
@@ -178,3 +180,21 @@ Recheck identity and availability before creating anything. Do not
 reuse a repository that appeared in the meantime. Verify the pushed
 commit and native CI before publishing, then verify the release tag,
 assets and public links. The local bundles are untagged candidates.
+
+## 12 · Resume with the owner-created repository
+
+On 2026-12-30 UTC the owner authorized publishing to the newly created
+public [wudi341/pageglint](https://github.com/wudi341/pageglint) repository,
+ID 1517382577. The authenticated account and owner matched. Both the
+remote refs and release list were empty at preflight.
+
+Restored all 11 original commits through `87db501`. The stored bundle
+and candidate archives passed checksum verification. The source, tests,
+workflow and packaging helper match the clean acceptance build in
+section 10. Git integrity, history secret scan, notice comparisons,
+workflow lint, formatting and unit tests passed again. The package
+manifest now identifies the verified public repository.
+
+The release target must pass the native Linux and macOS jobs and the
+minimum Rust check. Use the release notes and attached checksums to
+identify the shipped binaries. Published benchmarks remain Linux-only.
